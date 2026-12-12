@@ -1,0 +1,464 @@
+/* ============================================================================
+   SOCKS — design system
+   Tre livelli: primitivi (valori grezzi) → semantici (ruolo) → componenti.
+   Nei componenti non si usano mai valori grezzi, solo var().
+   Palette: rosso e nero della squadra su una scala di grigi chiari.
+   ========================================================================== */
+
+/* --- LIVELLO 1: primitivi ------------------------------------------------ */
+:root {
+  /* rosso squadra */
+  --red-50:  #fff1f2;
+  --red-100: #ffe0e2;
+  --red-200: #fdc3c8;
+  --red-300: #f9939c;
+  --red-400: #f25a68;
+  --red-500: #e12b3c;
+  --red-600: #c8102e;   /* primario */
+  --red-700: #a50c25;
+  --red-800: #820b1f;
+  --red-900: #5f0a18;
+
+  /* nero e scala di grigi chiari */
+  --n-0:   #ffffff;
+  --n-25:  #fbfbfc;
+  --n-50:  #f5f6f8;
+  --n-100: #eef0f3;
+  --n-200: #e2e5ea;
+  --n-300: #cfd4dc;
+  --n-400: #a3aab6;
+  --n-500: #767e8b;
+  --n-600: #545b66;
+  --n-700: #3a3f48;
+  --n-800: #23272d;
+  --n-850: #1a1e25;   /* carbone: superfici forti (intestazione, accesso) */
+  --n-900: #14171b;
+  --n-950: #0a0c0e;
+
+  /* colori di stato (unica eccezione cromatica: il verde della vittoria) */
+  --green-100: #d9f2e3;
+  --green-600: #0f8a4d;
+  --green-400: #34c57e;
+  --amber-100: #fff3d4;
+  --amber-600: #8a6100;
+  --amber-400: #f0b429;
+
+  /* forma e movimento */
+  --r-sm: 8px;  --r-md: 12px;  --r-lg: 16px;  --r-full: 999px;
+  /* spaziature sulla griglia da 4px */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+  --shadow-sm: 0 1px 2px rgba(10, 12, 14, .04);
+  --shadow-md: 0 4px 16px rgba(10, 12, 14, .08);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  /* cartellino giallo: il colore vero del cartoncino, solo lì */
+  --cartellino: #e8b923;
+  --font: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* cifre da tabellone: il mono di sistema (la CSP non carica font esterni) */
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --tab-h: 66px;
+}
+
+/* --- LIVELLO 2: semantici (chiaro) --------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  --brand:        var(--red-600);
+  --brand-hover:  var(--red-700);
+  --brand-tint:   var(--red-50);
+  --brand-border: var(--red-200);
+  --on-brand:     var(--n-0);
+
+  --ink:          var(--n-850);   /* carbone delle superfici forti */
+  --on-ink:       var(--n-0);
+  --on-ink-muto:  var(--n-400);
+
+  --sfondo:       var(--n-50);
+  --carta:        var(--n-0);
+  --carta-alt:    var(--n-25);
+  --testo:        var(--n-900);
+  --muto:         var(--n-500);
+  --bordo:        var(--n-200);
+  --bordo-forte:  var(--n-300);
+
+  --ok:      var(--green-600);
+  --ok-tint: var(--green-100);
+  --neutro:  var(--n-400);
+  --ko:      var(--red-600);
+  --avviso-bg:     var(--amber-100);
+  --avviso:        var(--amber-600);
+  --avviso-bordo:  #f5dfa8;
+}
+
+/* --- LIVELLO 2b: semantici (scuro) --------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand:        var(--red-500);
+    --brand-hover:  var(--red-400);
+    --brand-tint:   rgba(225, 43, 60, .14);
+    --brand-border: rgba(225, 43, 60, .35);
+
+    /* al buio l'intestazione è più chiara della pagina, così stacca */
+    --ink:          var(--n-850);
+    --sfondo:       var(--n-950);
+    --carta:        var(--n-900);
+    --carta-alt:    #101317;
+    --testo:        var(--n-100);
+    --muto:         var(--n-400);
+    --bordo:        #262a30;
+    --bordo-forte:  #343941;
+
+    --ok:      var(--green-400);
+    --ok-tint: rgba(52, 197, 126, .16);
+    --neutro:  var(--n-600);
+    --ko:      var(--red-400);
+    --avviso-bg:    rgba(240, 180, 41, .12);
+    --avviso:       var(--amber-400);
+    --avviso-bordo: rgba(240, 180, 41, .3);
+    /* al buio la profondità viene dai livelli di superficie, non dalle ombre */
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
+}
+
+/* --- LIVELLO 3: componenti ----------------------------------------------- */
+/* Pesi: 400 testo, 500 etichette e nomi, 600 numeri e titoli. Niente maiuscolo spaziato:
+   la gerarchia la fanno dimensione e colore. */
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; background: var(--sfondo); color: var(--testo);
+  font: 16px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+button, select, input, textarea { font: inherit; }
+button { cursor: pointer; }
+.caricamento { text-align: center; padding: var(--s-12) var(--s-4); color: var(--muto); }
+
+/* Icone a linea: un tratto, prendono il colore del testo */
+.icona { width: 16px; height: 16px; vertical-align: -3px; flex-shrink: 0; }
+.con-icona > .icona:first-child { margin-right: var(--s-2); }
+
+/* Intestazione: barra nera con filo rosso, come una fascia da capitano */
+header.testa {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--ink); color: var(--on-ink);
+  border-bottom: 3px solid var(--brand);
+  padding: var(--s-3) var(--s-4); padding-top: max(var(--s-3), env(safe-area-inset-top));
+  display: flex; align-items: center; gap: var(--s-3);
+}
+.logo-squadra {
+  width: 36px; height: 36px;
+  border-radius: var(--r-full);
+  object-fit: cover; object-position: top center;
+  border: 2px solid var(--brand);
+  flex-shrink: 0;
+}
+header.testa h1 { font-size: 17px; line-height: 1.25; margin: 0; flex: 1; font-weight: 600; }
+header.testa .agg { font-size: 12px; color: var(--on-ink-muto); text-align: right; line-height: 1.3; font-family: var(--mono); }
+header.testa .agg .stale { font-family: var(--font); }
+header.testa .agg .stale {
+  display: inline-block; margin-top: var(--s-1); background: rgba(225, 43, 60, .18); color: var(--red-300);
+  border: 1px solid rgba(225, 43, 60, .4); border-radius: 6px; padding: 0 6px; font-weight: 500; font-size: 12px; white-space: nowrap;
+}
+header.testa button {
+  background: transparent; color: var(--on-ink); border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: var(--r-sm); padding: var(--s-1) var(--s-3); font-size: 14px; font-weight: 500;
+}
+header.testa button:active { background: rgba(255, 255, 255, .1); }
+
+main {
+  padding: var(--s-4);
+  padding-bottom: calc(var(--tab-h) + var(--s-4) + env(safe-area-inset-bottom));
+  max-width: 720px; margin: 0 auto;
+}
+main h2 { font-size: 22px; line-height: 1.25; margin: var(--s-1) 0 var(--s-4); font-weight: 600; letter-spacing: -.01em; }
+main h3 { font-size: 14px; margin: var(--s-6) 0 var(--s-2); color: var(--muto); font-weight: 500; }
+
+.card {
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--r-lg);
+  padding: var(--s-4); margin-bottom: var(--s-3); box-shadow: var(--shadow-sm);
+}
+.card h3 { margin: 0 0 var(--s-2); }
+.card.avviso { background: var(--avviso-bg); color: var(--avviso); border-color: var(--avviso-bordo); box-shadow: none; font-size: 15px; }
+.card.avviso a { color: inherit; }
+a.card-link { display: block; color: inherit; text-decoration: none; border-radius: var(--r-lg); }
+a.card-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Avviso nuovi giocatori: una riga, l'elenco si apre a richiesta */
+details.nuovi summary { list-style: none; cursor: pointer; }
+details.nuovi summary::-webkit-details-marker { display: none; }
+details.nuovi .apri { text-decoration: underline; text-underline-offset: 2px; }
+details.nuovi[open] .apri { display: none; }
+details.nuovi p { margin: var(--s-2) 0 0; }
+
+.vuoto { color: var(--muto); text-align: center; padding: var(--s-6) var(--s-2); font-size: 15px; margin: 0; }
+.grande { font-family: var(--mono); font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.grande.avversario { font-family: var(--font); font-size: 22px; letter-spacing: -.01em; margin-bottom: var(--s-1); }
+.muto { color: var(--muto); font-size: 14px; }
+.riga { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); }
+.riga + .riga { margin-top: var(--s-2); }
+.nowrap { white-space: nowrap; }
+.record + .record { margin-top: var(--s-3); }
+.record .muto { font-size: 13px; margin-bottom: 2px; }
+.luogo { color: var(--muto); font-size: 12px; margin-right: var(--s-1); }
+
+/* Riquadri statistica: numero grande, etichetta sotto */
+.griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s-2); }
+.griglia .cella {
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--r-md);
+  padding: var(--s-3); box-shadow: var(--shadow-sm);
+}
+.griglia .cella .n { font-family: var(--mono); font-size: 24px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.griglia .cella .l { font-size: 13px; color: var(--muto); margin-top: var(--s-1); }
+/* le etichette nel JS sono minuscole: la maiuscola iniziale la mette il CSS */
+.griglia .cella .l::first-letter { text-transform: uppercase; }
+/* Le ultime cinque devono stare su una riga sola anche nella colonna più stretta */
+.griglia .cella .n .esito { min-width: 20px; padding: 2px 4px; font-size: 11px; }
+
+table.tab { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+table.tab th, table.tab td { padding: var(--s-2) 6px; text-align: right; border-bottom: 1px solid var(--bordo); white-space: nowrap; }
+table.tab tr:last-child td { border-bottom: 0; }
+table.tab th { color: var(--muto); font-weight: 500; font-size: 12px; }
+table.tab th .icona { vertical-align: -4px; }
+table.tab th:first-child, table.tab td:first-child, table.tab .sx { text-align: left; }
+/* la nostra squadra: fondo rosso tenue e barra rossa a sinistra */
+table.tab tr.noi { background: var(--brand-tint); font-weight: 600; }
+table.tab tr.noi td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+table.tab td.nome { max-width: 42vw; overflow: hidden; text-overflow: ellipsis; }
+table.tab td strong { font-weight: 600; }
+table.tab td.nome .icona { margin-left: 6px; color: var(--muto); }
+/* I nomi nelle tabelle sono nomi, non link da rincorrere: quando ogni riga è cliccabile il
+   colore non distingue più niente. Resta la sottolineatura come affordance, il rosso torna al tocco. */
+table.tab td.nome a, .formazioni th a { color: inherit; text-decoration-color: var(--bordo-forte); text-underline-offset: 3px; }
+table.tab td.nome a:hover, table.tab td.nome a:focus-visible,
+.formazioni th a:hover, .formazioni th a:focus-visible { color: var(--brand); text-decoration-color: currentColor; }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* Cartellini: il rettangolo di cartoncino, non un'emoji */
+.cartellino {
+  display: inline-block; width: 9px; height: 12px; border-radius: 2px;
+  vertical-align: -1px; margin-left: 6px; background: var(--cartellino);
+}
+.cartellino.rosso { background: var(--ko); }
+table.tab th .cartellino { margin-left: 0; }
+
+.esito {
+  display: inline-block; min-width: 24px; text-align: center; border-radius: 6px;
+  color: var(--n-0); font-weight: 600; font-size: 12px; line-height: 16px; padding: 2px 6px;
+}
+.esito.V { background: var(--ok); }
+.esito.N { background: var(--neutro); }
+.esito.P { background: var(--ko); }
+.esito.x { background: var(--bordo); color: var(--muto); }
+.pos { color: var(--ok); font-weight: 600; }
+.neg { color: var(--ko); font-weight: 600; }
+
+.partita { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--bordo); }
+.partita:last-child, details.partita-det:last-child .partita { border-bottom: 0; }
+.partita .sq { font-weight: 500; font-size: 15px; line-height: 1.3; }
+.partita .sq.osp { text-align: right; }
+.partita .ris { font-family: var(--mono); font-size: 18px; font-weight: 600; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.partita .quando { grid-column: 1 / -1; font-size: 12px; color: var(--muto); display: flex; align-items: center; gap: 6px; }
+details.partita-det summary { list-style: none; cursor: pointer; border-radius: var(--r-sm); }
+details.partita-det summary::-webkit-details-marker { display: none; }
+details.partita-det[open] summary { border-bottom: 0; }
+details.partita-det .dettaglio { padding: var(--s-2) 0 var(--s-3); font-size: 14px; border-top: 1px dashed var(--bordo); }
+summary.partita { position: relative; padding-right: var(--s-5); }
+/* Freccia: compare solo dove c'è davvero un tabellino da aprire, e risponde al tocco */
+.freccia {
+  position: absolute; right: 2px; top: 20px; width: 7px; height: 7px;
+  border-right: 1.5px solid var(--muto); border-bottom: 1.5px solid var(--muto); transform: rotate(45deg);
+}
+details.partita-det[open] .freccia { transform: rotate(-135deg); }
+@media (prefers-reduced-motion: no-preference) { .freccia { transition: transform .18s var(--ease); } }
+
+/* Tutta la giornata: il rosso è dei SOCKS e marca la nostra partita, tutto il resto tace.
+   La barra sborda nel padding della card, così si legge come un segnaposto sul bordo. */
+.giornata.intera .nostra { position: relative; }
+.giornata.intera .nostra::before {
+  content: ""; position: absolute; left: calc(var(--s-4) * -1); top: 0; bottom: 0; width: 3px;
+  background: var(--brand); border-radius: 0 var(--r-full) var(--r-full) 0;
+}
+.giornata.intera .partita:not(.nostra) .sq, .giornata.intera .partita-det:not(.nostra) .sq { font-weight: 400; }
+/* Il punteggio resta leggibile su tutte: i risultati di giornata sono il motivo per cui si guarda qui. */
+.giornata.intera .partita:not(.nostra) .ris, .giornata.intera .partita-det:not(.nostra) .ris { font-weight: 500; }
+
+/* Il soggetto della pagina Statistiche: quale squadra stiamo guardando. */
+.soggetto {
+  display: flex; align-items: center; gap: var(--s-2); position: relative;
+  background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--r-md);
+  padding: var(--s-2) var(--s-3); margin-bottom: var(--s-3); box-shadow: var(--shadow-sm);
+}
+.soggetto.nostra::before {
+  content: ""; position: absolute; left: 0; top: var(--s-2); bottom: var(--s-2); width: 3px;
+  background: var(--brand); border-radius: 0 var(--r-full) var(--r-full) 0;
+}
+.soggetto select {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: var(--testo);
+  font-size: 18px; font-weight: 600; padding: var(--s-1) 0;
+}
+.soggetto .rango { color: var(--muto); font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Marcatori: una colonna piena, casa a sinistra e ospiti a destra */
+.marcatori { display: block; line-height: 1.7; }
+.marcatori > div { min-width: 0; }
+.marcatori .osp { text-align: right; color: var(--muto); }
+/* Formazioni: impilate sul telefono, affiancate da tablet in su */
+.formazioni { display: grid; grid-template-columns: 1fr; gap: var(--s-3); margin-top: var(--s-3); }
+.formazioni > div { min-width: 0; }
+.formazioni table.tab { font-size: 14px; }
+.formazioni table.tab td:first-child { color: var(--muto); width: 24px; }
+@media (min-width: 560px) { .formazioni { grid-template-columns: 1fr 1fr; gap: var(--s-4); } }
+
+/* Selettore a segmenti */
+.segmenti {
+  display: inline-flex; background: var(--n-100); border: 1px solid var(--bordo);
+  border-radius: var(--r-md); padding: 3px; gap: 2px; margin-bottom: var(--s-3);
+}
+.segmenti button, .segmenti a {
+  border: 0; background: transparent; color: var(--muto); padding: 6px var(--s-3);
+  border-radius: calc(var(--r-md) - 3px); font-size: 14px; font-weight: 500;
+  text-decoration: none; display: inline-block;
+}
+.segmenti button.attivo, .segmenti a.attivo { background: var(--carta); color: var(--testo); box-shadow: var(--shadow-sm); }
+.segmenti a:focus-visible, summary.partita:focus-visible, .soggetto select:focus-visible, details.nuovi summary:focus-visible {
+  outline: 2px solid var(--brand); outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .segmenti { background: var(--carta-alt); }
+  .segmenti button.attivo, .segmenti a.attivo { background: var(--n-800); box-shadow: inset 0 0 0 1px var(--bordo-forte); }
+}
+
+.filtri { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-2); margin-bottom: var(--s-3); }
+.filtri label { font-size: 13px; color: var(--muto); display: flex; flex-direction: column; gap: var(--s-1); }
+.filtri select, .filtri input {
+  padding: var(--s-2); border: 1px solid var(--bordo); border-radius: var(--r-sm);
+  background: var(--carta); color: var(--testo); width: 100%; font-size: 15px;
+}
+.filtri select:focus, .filtri input:focus, .login input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.chip {
+  display: inline-block; background: var(--n-100); color: var(--muto); border-radius: 6px;
+  padding: 0 6px; font-size: 12px; font-weight: 500; margin: 0 var(--s-1) var(--s-1) 0;
+}
+.chip.chip-ok { background: var(--ok-tint); color: var(--ok); }
+.chip.chip-ko { background: var(--brand-tint); color: var(--ko); }
+.chip.chip-neutro { background: var(--n-100); color: var(--muto); }
+@media (prefers-color-scheme: dark) {
+  .chip { background: var(--carta-alt); }
+  .chip.chip-ok { background: var(--ok-tint); color: var(--ok); }
+  .chip.chip-ko { background: var(--brand-tint); color: var(--ko); }
+  .chip.chip-neutro { background: var(--carta-alt); color: var(--muto); }
+}
+
+/* Tabellone Rendiconto Presenze e Saldi */
+.tab-rendiconto th, .tab-rendiconto td { text-align: center; }
+.tab-rendiconto th.sx, .tab-rendiconto td.sx { text-align: left; }
+.tab-rendiconto th.col-giornata, .tab-rendiconto td.col-giornata { min-width: 56px; padding: 6px var(--s-1); font-size: 14px; }
+.tab-rendiconto .col-fissa {
+  position: sticky; left: 0; background: var(--carta); z-index: 2;
+  box-shadow: inset -1px 0 0 var(--bordo);
+}
+.tab-rendiconto thead th.col-fissa { background: var(--carta); z-index: 3; }
+.tab-rendiconto tfoot td.col-fissa { background: var(--carta-alt); z-index: 2; }
+.tab-rendiconto .muto-th { font-size: 11px; font-weight: 400; color: var(--muto); display: block; line-height: 1.2; margin-top: 2px; }
+.tab-rendiconto .pres-si {
+  display: inline-block; padding: 2px 6px; border-radius: 6px;
+  background: var(--brand-tint); color: var(--brand); font-weight: 500; font-size: 13px;
+  border: 1px solid var(--brand-border);
+}
+.tab-rendiconto .pres-no { color: var(--muto); opacity: .45; font-weight: 400; }
+.tab-rendiconto .riga-totale td {
+  border-top: 1px solid var(--bordo-forte); font-weight: 600; background: var(--carta-alt);
+}
+
+/* Andamento: il pezzo ricco della Classifica. Il rosso sta solo qui e nella riga "noi". */
+.andamento-testa { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-5); }
+.andamento-testa .grande { color: var(--brand); }
+.andamento .piano { position: relative; height: 168px; margin-left: 32px; }
+.andamento .asse-y {
+  position: absolute; left: -32px; width: 24px; transform: translateY(-50%);
+  font: 11px/1 var(--mono); color: var(--muto); text-align: right;
+}
+.andamento .tracciato { position: absolute; inset: 0; }
+svg.grafico { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+svg.grafico .griglia-riga { stroke: var(--bordo); stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg.grafico .area { fill: var(--brand); fill-opacity: .07; }
+svg.grafico .linea {
+  fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.andamento .tappa {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--carta); border: 2px solid var(--brand);
+}
+.andamento .tappa.ora { width: 12px; height: 12px; background: var(--brand); box-shadow: 0 0 0 4px var(--brand-tint); }
+.andamento .asse-x {
+  display: flex; justify-content: space-between; margin: var(--s-3) 0 0 32px;
+  font: 11px/1 var(--mono); color: var(--muto);
+}
+/* Il tracciato si disegna da sinistra all'ingresso: racconta la stagione in mezzo secondo. */
+@media (prefers-reduced-motion: no-preference) {
+  .andamento .tracciato { animation: traccia .8s var(--ease) both; }
+}
+@keyframes traccia { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px -8px -8px -8px); } }
+
+/* Barra di navigazione */
+nav.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  background: var(--carta); border-top: 1px solid var(--bordo); display: flex; z-index: 5;
+}
+nav.tabbar a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-1);
+  text-decoration: none; color: var(--muto); font-size: 11px; font-weight: 500; position: relative;
+}
+nav.tabbar a .icona { width: 22px; height: 22px; }
+nav.tabbar a.attivo { color: var(--brand); font-weight: 600; }
+nav.tabbar a.attivo::before {
+  content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 24px; height: 3px; background: var(--brand); border-radius: 0 0 2px 2px;
+}
+nav.tabbar a:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: var(--r-sm); }
+
+/* Accesso: carbone pieno, il rosso solo nel filo del logo e nel bottone */
+.login {
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s-4); padding: var(--s-6); text-align: center;
+  background: var(--ink); color: var(--n-0);
+}
+.login-logo-wrap { display: inline-flex; justify-content: center; align-items: center; margin-bottom: var(--s-2); }
+.login-logo {
+  width: 120px; height: 120px;
+  border-radius: var(--r-full);
+  object-fit: cover; object-position: top center;
+  border: 3px solid var(--brand);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.login img:not(.login-logo) { width: 92px; height: 92px; }
+.login h1 { font-size: 32px; line-height: 1.1; margin: 0; font-weight: 600; letter-spacing: .04em; }
+.login p { margin: 0 0 var(--s-2); color: var(--n-400); font-size: 15px; }
+.login form { display: flex; flex-direction: column; gap: var(--s-2); width: min(320px, 100%); }
+.login input {
+  padding: 14px var(--s-4); border-radius: var(--r-md); border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .05); color: var(--n-0);
+  font-size: 17px; text-align: center;
+}
+.login input::placeholder { color: var(--n-500); }
+.login button {
+  padding: 14px var(--s-4); border-radius: var(--r-md); border: 0;
+  background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 17px;
+}
+.login button:active { background: var(--brand-hover); }
+.login .errore { color: var(--red-300); min-height: 20px; font-size: 14px; }
+
+.bottone {
+  padding: var(--s-2) var(--s-4); border-radius: var(--r-sm); border: 1px solid var(--bordo);
+  background: var(--carta); color: var(--testo); font-weight: 500; font-size: 15px;
+}
+.bottone:active { background: var(--n-100); }
+.bottone.primario { background: var(--brand); color: var(--on-brand); border-color: transparent; font-weight: 600; }
+.bottone.primario:active { background: var(--brand-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .bottone, .login button, header.testa button, .segmenti a, .segmenti button { transition: background-color .12s var(--ease), color .12s var(--ease); }
+}

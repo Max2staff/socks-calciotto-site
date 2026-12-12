@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1e25">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'">
+<title>SOCKS · admin</title>
+<link rel="icon" href="icons/logo.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="icons/logo.jpg">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  form.op { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  form.op select { width: 100%; min-width: 0; }
+  form.op label { display: flex; flex-direction: column; gap: var(--s-1); font-size: 13px; color: var(--muto); }
+  form.op input, form.op select, form.op textarea { padding: var(--s-2) var(--s-3); border: 1px solid var(--bordo); border-radius: var(--r-sm); background: var(--carta); color: var(--testo); font-size: 16px; }
+  form.op input:focus, form.op select:focus, form.op textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .esito-op { min-height: 20px; font-size: 14px; font-weight: 500; }
+  .esito-op .icona { margin-right: var(--s-2); }
+  .ok { color: var(--ok); } .ko { color: var(--ko); }
+  .presenze { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-3); }
+  .presenze label { flex-direction: row; align-items: center; gap: var(--s-2); padding: 6px 0; font-size: 15px; color: var(--testo); }
+  .presenze input { width: 18px; height: 18px; accent-color: var(--brand); }
+  .schede { position: sticky; top: 0; z-index: 2; margin: var(--s-2) 0; }
+  .anteprima { min-height: 20px; font-size: 14px; }
+  form.op label.in-riga { flex-direction: row; align-items: center; gap: var(--s-2); }
+  button.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+  .bottone.piccolo { padding: var(--s-1) var(--s-3); font-size: 13px; }
+  details.giocatore { border-bottom: 1px solid var(--bordo); }
+  details.giocatore:last-child { border-bottom: 0; }
+  details.giocatore summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); padding: var(--s-2) 0; cursor: pointer; list-style: none; }
+  details.giocatore summary::-webkit-details-marker { display: none; }
+  details.giocatore summary > span:last-child { text-align: right; white-space: nowrap; }
+  details.giocatore form { padding-bottom: var(--s-3); }
+  #estratto { scroll-margin-top: 80px; }
+  table.estratto td { vertical-align: top; }
+  table.estratto td.sx { white-space: normal; }
+  table.estratto .bottone.piccolo { margin-top: 6px; }
+  .controllo { padding: var(--s-2) 0; border-bottom: 1px solid var(--bordo); }
+  .controllo:last-of-type { border-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="app"><p class="caricamento">Caricamento…</p></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
